@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>XP Pode ou Não Pode — A nova lei da escala 5x2</title>
+<meta name="description" content="A escala 6x1 acabou. Descubra o que a empresa pode e não pode fazer com você na nova lei da escala 5x2.">
+<style>
+  :root{--bg:#0a0a12;--card:#12121f;--gold:#e8b64c;--gold2:#f5d67b;--txt:#f5efdd;--mut:#b6b0a0;--ok:#37d67a;--bad:#ff5d5d;--warn:#ffb020;--line:#2a2a40}
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{background:radial-gradient(1200px 600px at 50% -10%,#232040 0%,var(--bg) 55%);color:var(--txt);font-family:system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;min-height:100vh;padding:18px 14px 60px}
+  .wrap{max-width:540px;margin:0 auto}
+  .brand{text-align:center;font-weight:800;letter-spacing:.16em;color:var(--gold);font-size:.85rem}
+  h1{font-size:1.62rem;line-height:1.22;text-align:center;font-family:Georgia,serif;font-weight:700;margin-top:8px}
+  h1 .g{color:var(--gold)}
+  .sub{text-align:center;color:var(--mut);margin:10px 0 20px;font-size:1rem;line-height:1.5}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px}
+  .card h2{font-size:1.12rem;margin-bottom:8px}
+  .card p{color:var(--mut);line-height:1.55;font-size:.97rem}
+  .price{display:inline-block;background:var(--gold);color:#1a1405;font-weight:800;border-radius:999px;padding:3px 12px;font-size:.9rem;margin-left:6px;vertical-align:middle}
+  .btn{display:block;width:100%;border:none;border-radius:14px;padding:16px;font-size:1.08rem;font-weight:800;cursor:pointer;margin-top:12px;text-align:center;text-decoration:none;background:linear-gradient(180deg,var(--gold2),var(--gold));color:#1a1405}
+  .btn-ghost{background:transparent;border:1px solid var(--line);color:var(--txt);font-weight:600}
+  .btn-wa{background:#22c064;color:#fff}
+  .btn[disabled]{opacity:.55}
+  .hidden{display:none!important}
+  .qa{border:1px solid var(--line);border-radius:14px;margin-bottom:10px;overflow:hidden}
+  .qa summary{cursor:pointer;padding:15px;font-weight:700;font-size:1rem;list-style:none;line-height:1.4}
+  .qa summary::-webkit-details-marker{display:none}
+  .qa .ans{padding:0 15px 15px}
+  .qa .ans p{color:var(--mut);line-height:1.55;font-size:.95rem;margin-top:6px}
+  .badge{display:inline-block;font-weight:900;font-size:.8rem;border-radius:8px;padding:3px 10px;letter-spacing:.04em}
+  .b-nao{background:#3a1420;color:#ff8f8f}
+  .b-pode{background:#0f2e1c;color:#5fe08f}
+  .b-dep{background:#33240a;color:#ffcf6e}
+  .lock{position:relative}
+  .lockveil{background:linear-gradient(180deg,rgba(10,10,18,.15),rgba(10,10,18,.96) 55%);border-radius:14px;padding:26px 16px 16px;text-align:center;margin-top:-8px}
+  .xis{width:120px;display:block;margin:0 auto 4px}
+  .note{font-size:.82rem;color:var(--mut);text-align:center;margin-top:10px;line-height:1.5}
+  .qr{display:block;width:200px;height:200px;margin:12px auto;background:#fff;border-radius:12px}
+  .pixcode{width:100%;background:#0a0a12;border:1px solid var(--line);border-radius:10px;padding:10px;font-size:.78rem;color:var(--mut)}
+  .fld{margin-top:12px}
+  .fld label{display:block;font-size:.9rem;color:var(--mut);margin-bottom:5px;font-weight:600}
+  .fld input,.fld textarea{width:100%;background:#0a0a12;border:1px solid var(--line);border-radius:10px;color:var(--txt);padding:13px;font-size:1.02rem;font-family:inherit}
+  .codebox{background:#0a0a12;border:1px dashed var(--gold);border-radius:12px;padding:14px;text-align:center;margin-top:12px}
+  .codebox .cod{font-size:1.7rem;font-weight:900;letter-spacing:.18em;color:var(--gold2)}
+  .linklike{color:var(--gold2);cursor:pointer;text-decoration:underline;font-size:.9rem}
+  .center{text-align:center}
+  .lawyer{text-align:center}
+  .lawyer .name{font-size:1.25rem;font-weight:800;font-family:Georgia,serif}
+  .lawyer .role{color:var(--gold);font-weight:700;margin:2px 0 8px}
+  .timeline{margin-top:10px}
+  .timeline div{border-left:3px solid var(--gold);padding:2px 0 12px 12px;color:var(--mut);line-height:1.5;font-size:.95rem}
+  .timeline b{color:var(--txt)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <img class="xis" src="data:image/webp;base64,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" alt="Xis">
+  <div class="brand">XP · PODE OU NÃO PODE</div>
+  <h1>A escala 6x1 <span class="g">ACABOU</span>.<br>E agora, o que a empresa pode fazer?</h1>
+  <p class="sub">A nova lei da <b>escala 5x2</b> já está valendo desde <b>16 de dezembro de 2026</b>. Descubra, em linguagem simples, o que o patrão <b>PODE</b> e o que <b>NÃO PODE</b> fazer com você.</p>
+
+  <!-- GRÁTIS -->
+  <div class="card">
+    <h2>Comece por estas — de graça</h2>
+    <details class="qa" open>
+      <summary>A empresa ainda pode me deixar na escala 6x1?</summary>
+      <div class="ans"><span class="badge b-nao">NÃO PODE</span>
+      <p>Como regra, não. Desde 16/12/2026, a Constituição garante <b>dois dias de repouso remunerado por semana</b> (um deles, de preferência, no domingo). A única exceção é acordo ou convenção coletiva com regime de compensação que garanta, na média do mês, os dois repousos por semana — e pelo menos um repouso em cada semana.</p></div>
+    </details>
+    <details class="qa">
+      <summary>Meu salário pode cair porque a jornada diminuiu?</summary>
+      <div class="ans"><span class="badge b-nao">NÃO PODE</span>
+      <p>De jeito nenhum. A nova regra proíbe redução de salário — inclusive dos pisos da categoria. Jornada menor, salário igual.</p></div>
+    </details>
+    <details class="qa">
+      <summary>A empresa pode continuar exigindo 44 horas por semana?</summary>
+      <div class="ans"><span class="badge b-nao">NÃO PODE</span>
+      <p>Desde 16/12/2026, o teto é de <b>42 horas semanais</b>. E já tem data para cair de novo: <b>40 horas</b> a partir de 16/12/2027.</p></div>
+    </details>
+  </div>
+
+  <!-- PAYWALL -->
+  <div class="card" id="payBox">
+    <h2>O guia completo <span class="price">R$ 9,99</span></h2>
+    <p>Todas as perguntas respondidas (hora extra, folga trabalhada, intervalo, mudança de escala, desconto e mais) + <b>a nova lei explicada passo a passo</b> + o que fazer se a empresa não cumprir. Pagamento só no Pix, aqui mesmo:</p>
+    <button class="btn" id="pixBtn">Quero pagar com Pix — R$ 9,99</button>
+    <div id="pixArea" class="hidden">
+      <img id="pixQr" class="qr" alt="QR Code Pix">
+      <input id="pixCode" class="pixcode" readonly>
+      <button class="btn btn-ghost" id="copyPix">Copiar código Pix</button>
+      <p class="note" id="pixStatus">Aguardando seu pagamento… assim que cair, libera sozinho aqui.</p>
+    </div>
+    <p class="center" style="margin-top:10px"><span class="linklike" id="haveCode">Já fiz meu pagamento</span></p>
+    <div id="codeArea" class="hidden">
+      <div class="fld"><label>Nº da operação do Mercado Pago</label><input id="opInput" inputmode="numeric" placeholder="Ex.: 123456789012"></div>
+      <div class="fld"><label>Ou o código de liberação</label><input id="codeInput" placeholder="Ex.: A1B2C3D4" style="text-transform:uppercase"></div>
+      <button class="btn" id="btnUnlock">Liberar o guia completo</button>
+    </div>
+  </div>
+
+  <!-- CONTEÚDO LIBERADO -->
+  <section id="fullBox" class="hidden">
+    <div class="card">
+      <h2>📜 A nova lei, explicada simples</h2>
+      <p>É a <b>Emenda Constitucional nº 141/2026</b>, promulgada em 16 de outubro de 2026. Ela mudou a Constituição para acabar com a escala 6x1:</p>
+      <div class="timeline">
+        <div><b>Até 15/12/2026:</b> valia a regra antiga — até 44h por semana e 1 dia de repouso.</div>
+        <div><b>Desde 16/12/2026 (já está valendo):</b> máximo de <b>42h por semana</b> e <b>2 dias de repouso remunerado</b>, sem redução de salário. Nos 5 dias de trabalho, a jornada pode ser de até <b>8h24 por dia</b>.</div>
+        <div><b>16/12/2027:</b> o teto cai para <b>40h por semana</b>, mantidos os 2 repousos.</div>
+      </div>
+      <p style="margin-top:8px">Detalhes práticos estão no Decreto nº 13.173/2026 e na Portaria MTE nº 2.041/2026. Existem ações no STF discutindo pontos da transição — por enquanto, <b>a regra está valendo</b> e é ela que vale para o seu contrato.</p>
+      <div class="codebox" id="unlockBox">
+        <p style="color:var(--mut);font-size:.85rem">Seu código de liberação (guarde):</p>
+        <div class="cod" id="unlockCode">—</div>
+        <p style="color:var(--mut);font-size:.85rem" id="unlockOp"></p>
+        <button class="btn btn-ghost" id="copyCode">Copiar código</button>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Pode ou não pode? — Todas as respostas</h2>
+      <details class="qa">
+        <summary>A empresa pode me fazer trabalhar nos dois dias de folga "só desta vez"?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>Se você trabalhar no dia de repouso, esse dia tem que ser <b>compensado com outra folga</b> ou <b>pago em dobro</b>. Trabalhar no repouso sem compensação nem pagamento em dobro, não pode.</p></div>
+      </details>
+      <details class="qa">
+        <summary>Pode passar de 2 horas extras por dia?</summary>
+        <div class="ans"><span class="badge b-nao">NÃO PODE</span>
+        <p>O limite é de <b>2 horas extras por dia</b> (CLT, art. 59), pagas com pelo menos <b>50% a mais</b> — ou compensadas em banco de horas válido. Acima disso, nem com a sua concordância.</p></div>
+      </details>
+      <details class="qa">
+        <summary>A empresa pode cortar meu intervalo de almoço?</summary>
+        <div class="ans"><span class="badge b-nao">NÃO PODE</span>
+        <p>Quem trabalha mais de 6 horas tem direito a pelo menos <b>1 hora de intervalo</b> (pode ser reduzido para 30 minutos só se a convenção coletiva permitir). Se você trabalhar durante o intervalo, o período trabalhado é pago com <b>acréscimo de 50%</b>.</p></div>
+      </details>
+      <details class="qa">
+        <summary>Faltei um dia sem justificar. Pode descontar?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>O dia da falta pode ser descontado. E atenção: a falta injustificada também pode fazer você <b>perder o pagamento do repouso</b> daquela semana. Com atestado ou justificativa aceita, não pode descontar.</p></div>
+      </details>
+      <details class="qa">
+        <summary>A empresa pode mudar minha escala de um dia para o outro?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>Organizar a escala é papel da empresa — mas a escala nova tem que respeitar a lei atual: <b>5x2, no máximo 42h por semana</b>. Mudança que fere isso, ou feita para te prejudicar, não pode. Guarde a escala antiga e a nova: são a sua prova.</p></div>
+      </details>
+      <details class="qa">
+        <summary>Quem tem diploma e ganha muito pode ficar na regra antiga?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>A emenda permite jornada diferenciada para quem tem <b>diploma de ensino superior</b> e ganha a partir de <b>2,5 vezes o teto do INSS</b> — mas mesmo nesse caso a escala <b>5x2 tem que ser mantida</b>. Para a imensa maioria dos trabalhadores, vale a regra geral.</p></div>
+      </details>
+      <details class="qa">
+        <summary>A empresa pode mandar mensagem no meu WhatsApp fora do horário?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>Mensagem esporádica, tudo bem. Mas se você é obrigado a ficar <b>de prontidão</b>, respondendo e resolvendo a qualquer hora, isso pode contar como tempo à disposição (sobreaviso) e ter que ser pago. Guarde as conversas com data e hora.</p></div>
+      </details>
+      <details class="qa">
+        <summary>Banco de horas: a empresa pode descontar horas "negativas" na minha saída?</summary>
+        <div class="ans"><span class="badge b-dep">DEPENDE</span>
+        <p>Só se houver <b>acordo de banco de horas válido</b> (individual por escrito, com compensação em até 6 meses, ou coletivo, em até 1 ano). Sem acordo válido, a empresa não pode inventar desconto — e hora extra não compensada tem que ser <b>paga</b>.</p></div>
+      </details>
+    </div>
+
+    <div class="card lawyer">
+      <div class="name">Sua dúvida não está aqui?</div>
+      <div class="role">Mande sua pergunta para avaliação</div>
+      <p>Se a empresa está fazendo algo que parece errado com você, escreva sua situação abaixo e envie direto para o WhatsApp do <b>Dr. Saulo Coutinho, advogado trabalhista</b>, que avalia o seu caso:</p>
+      <div class="fld" style="text-align:left"><label>Sua pergunta ou o seu problema</label>
+      <textarea id="qText" rows="4" placeholder="Ex.: Minha empresa continua me escalando 6x1 e disse que a lei nova não vale para mim…"></textarea></div>
+      <button class="btn btn-wa" id="btnWa">Enviar para o Dr. Saulo no WhatsApp</button>
+      <p class="note">Você será levado ao WhatsApp com a mensagem já escrita. É só apertar enviar lá.</p>
+    </div>
+  </section>
+
+  <p class="note">Conteúdo informativo sobre a legislação trabalhista brasileira, atualizado em dezembro de 2026. Não substitui a análise de um advogado para o seu caso concreto.</p>
+</div>
+
+<script>
+"use strict";
+var PONTE_URL = "https://xp-ponte-app.pages.dev";
+var UNLOCK_SALT = "dca06eaa237c839bb0813c5d9ed4a0e9";
+var $ = function (id) { return document.getElementById(id); };
+
+function startPix() {
+  var btn = $("pixBtn"), area = $("pixArea"), st = $("pixStatus");
+  btn.disabled = true; btn.textContent = "Gerando seu Pix…";
+  var payload = { tipo: "pode", email: "cliente@xpcalculo.com.br", salario: null, bruto: null, liquido: null };
+  fetch(PONTE_URL + "/criar-pix", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (r) { return r.json(); }).then(function (j) {
+    btn.disabled = false; btn.textContent = "Quero pagar com Pix — R$ 9,99";
+    if (j && j.ok && j.qr_code) {
+      if (j.qr_code_base64) $("pixQr").src = "data:image/png;base64," + j.qr_code_base64;
+      $("pixCode").value = j.qr_code;
+      area.classList.remove("hidden");
+      area.scrollIntoView({ behavior: "smooth", block: "center" });
+      pollPix(j.tentativa, st);
+    } else { alert("O Pix não abriu agora. Tente de novo em alguns segundos."); }
+  }).catch(function () { btn.disabled = false; btn.textContent = "Quero pagar com Pix — R$ 9,99"; alert("O Pix não abriu agora. Tente de novo em alguns segundos."); });
+}
+function pollPix(t, st) {
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.op && j.codigo) {
+        clearInterval(iv);
+        try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); } catch (e) {}
+        if (st) st.textContent = "Pagamento confirmado! Liberando o guia…";
+        applyPaid(j.op, j.codigo);
+      } else if (tries >= 150) { clearInterval(iv); if (st) st.textContent = "Ainda não detectamos o pagamento. Se já pagou, toque em 'Já fiz meu pagamento'."; }
+    }).catch(function () {});
+  }, 4000);
+}
+$("pixBtn").addEventListener("click", startPix);
+$("copyPix").addEventListener("click", function () { var c = $("pixCode"); c.select(); try { navigator.clipboard.writeText(c.value); } catch (e) { document.execCommand("copy"); } this.textContent = "Copiado!"; });
+$("haveCode").addEventListener("click", function () { $("codeArea").classList.toggle("hidden"); });
+
+function sha256Sync(ascii) {
+  function rr(v, a) { return (v >>> a) | (v << (32 - a)); }
+  var mathPow = Math.pow, maxWord = mathPow(2, 32), i, j, result = "";
+  var words = [], asciiBitLength = ascii.length * 8;
+  var hash = sha256Sync.h = sha256Sync.h || [], k = sha256Sync.k = sha256Sync.k || [];
+  var primeCounter = k.length, isComposite = {};
+  for (var candidate = 2; primeCounter < 64; candidate++) {
+    if (!isComposite[candidate]) {
+      for (i = 0; i < 313; i += candidate) isComposite[i] = candidate;
+      hash[primeCounter] = (mathPow(candidate, 0.5) * maxWord) | 0;
+      k[primeCounter++] = (mathPow(candidate, 1 / 3) * maxWord) | 0;
+    }
+  }
+  ascii += "\x80";
+  while (ascii.length % 64 - 56) ascii += "\x00";
+  for (i = 0; i < ascii.length; i++) { j = ascii.charCodeAt(i); if (j >> 8) return sha256Sync(""); words[i >> 2] |= j << ((3 - i) % 4) * 8; }
+  words[words.length] = ((asciiBitLength / maxWord) | 0);
+  words[words.length] = (asciiBitLength);
+  for (j = 0; j < words.length;) {
+    var w = words.slice(j, j += 16), oldHash = hash;
+    hash = hash.slice(0, 8);
+    for (i = 0; i < 64; i++) {
+      var w15 = w[i - 15], w2 = w[i - 2];
+      var a = hash[0], e = hash[4];
+      var temp1 = hash[7] + (rr(e, 6) ^ rr(e, 11) ^ rr(e, 25)) + ((e & hash[5]) ^ ((~e) & hash[6])) + k[i] + (w[i] = (i < 16) ? w[i] : (w[i - 16] + (rr(w15, 7) ^ rr(w15, 18) ^ (w15 >>> 3)) + w[i - 7] + (rr(w2, 17) ^ rr(w2, 19) ^ (w2 >>> 10))) | 0);
+      var temp2 = (rr(a, 2) ^ rr(a, 13) ^ rr(a, 22)) + ((a & hash[1]) ^ (a & hash[2]) ^ (hash[1] & hash[2]));
+      hash = [(temp1 + temp2) | 0, hash[0], hash[1], hash[2], (hash[3] + temp1) | 0, hash[4], hash[5], hash[6]];
+    }
+    for (i = 0; i < 8; i++) hash[i] = (hash[i] + oldHash[i]) | 0;
+  }
+  for (i = 0; i < 8; i++) { for (j = 3; j + 1; j--) { var b = (hash[i] >> (j * 8)) & 255; result += ((b < 16) ? "0" : "") + b.toString(16); } }
+  return result;
+}
+function codeForOp(op, done) {
+  var text = op + ":" + UNLOCK_SALT;
+  if (window.crypto && crypto.subtle && window.TextEncoder) {
+    crypto.subtle.digest("SHA-256", new TextEncoder().encode(text)).then(function (buf) {
+      var hex = Array.prototype.map.call(new Uint8Array(buf), function (b) { return ("0" + b.toString(16)).slice(-2); }).join("");
+      done(hex.slice(0, 8).toUpperCase());
+    }).catch(function () { done(sha256Sync(text).slice(0, 8).toUpperCase()); });
+  } else { done(sha256Sync(text).slice(0, 8).toUpperCase()); }
+}
+$("btnUnlock").addEventListener("click", function () {
+  var op = ($("opInput").value || "").replace(/\D/g, "");
+  var code = ($("codeInput").value || "").trim().toUpperCase();
+  if (code && code.length === 8) { try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: op || "—", codigo: code })); } catch (e) {} applyPaid(op || "—", code); return; }
+  if (!op) { alert("Digite o nº da operação do Mercado Pago ou o código de liberação."); return; }
+  codeForOp(op, function (c) {
+    fetch(PONTE_URL + "/verificar?op=" + encodeURIComponent(op)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok) { try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: op, codigo: c })); } catch (e) {} applyPaid(op, c); }
+      else alert("Não encontrei esse pagamento. Confira o nº da operação no seu app do banco/Mercado Pago.");
+    }).catch(function () { alert("Não consegui verificar agora. Tente de novo em alguns segundos."); });
+  });
+});
+function applyPaid(op, codigo) {
+  $("payBox").classList.add("hidden");
+  $("fullBox").classList.remove("hidden");
+  $("unlockCode").textContent = codigo;
+  $("unlockOp").textContent = op && op !== "—" ? ("Operação Mercado Pago: " + op) : "";
+  $("fullBox").scrollIntoView({ behavior: "smooth", block: "start" });
+}
+$("copyCode").addEventListener("click", function () { try { navigator.clipboard.writeText($("unlockCode").textContent); } catch (e) {} this.textContent = "Copiado!"; });
+$("btnWa").addEventListener("click", function () {
+  var q = ($("qText").value || "").trim();
+  if (!q) { alert("Escreva sua dúvida ou o seu problema na caixa, para o Dr. Saulo avaliar."); return; }
+  var msg = "Oi, Dr. Saulo. Vim pelo site Pode ou Não Pode. Minha dúvida/problema é: " + q;
+  window.open("https://wa.me/5596991993420?text=" + encodeURIComponent(msg), "_blank");
+});
+(function () {
+  try {
+    var saved = JSON.parse(localStorage.getItem("xpp_paid_v1") || "null");
+    if (saved && saved.codigo) { $("payBox").classList.add("hidden"); $("fullBox").classList.remove("hidden"); $("unlockCode").textContent = saved.codigo; if (saved.op && saved.op !== "—") $("unlockOp").textContent = "Operação Mercado Pago: " + saved.op; }
+  } catch (e) {}
+})();
+</script>
+</body>
+</html>
