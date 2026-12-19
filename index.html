@@ -227,6 +227,15 @@
         content: ""; position: absolute; inset: 0;
         background: linear-gradient(180deg, transparent, color-mix(in srgb, var(--gold-soft) 55%, transparent));
       }
+      .irows { margin-bottom: 14px; display: grid; gap: 8px; }
+      .irow { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; cursor: pointer; animation: wfade .45s ease both; }
+      .irow .irow-top { display: flex; justify-content: space-between; align-items: center; gap: 10px; font-size: .93rem; }
+      .irow .irow-top b { font-weight: 700; }
+      .irow .ival { filter: blur(5px); user-select: none; font-weight: 800; white-space: nowrap; }
+      .irow .iexp { display: none; margin-top: 8px; font-size: .86rem; color: var(--ink-soft); line-height: 1.45; }
+      .irow.open .iexp { display: block; }
+      .irow .itap { font-size: .72rem; color: var(--ink-soft); letter-spacing: .04em; text-transform: uppercase; white-space: nowrap; }
+      .pitch-big { font-size: 1.28rem; font-weight: 900; line-height: 1.3; margin: 0 0 6px; color: var(--ink); }
       .unlock-price { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
       .unlock-price .p { font-size: 1.5rem; font-weight: 900; }
       .unlock-price .p small { font-size: .8rem; font-weight: 600; color: var(--ink-soft); display: block; letter-spacing: .06em; text-transform: uppercase; }
@@ -1166,8 +1175,8 @@
             + (state.unlocked ? '<span class="unlocked-badge"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3"><path d="M20 6L9 17l-5-5"/></svg>Detalhamento liberado</span>' : "")
             + "</div>";
           free += '<div class="total-label">Total bruto estimado da rescisão</div>';
-          free += '<div class="total-value">' + fmt(r.bruto) + "</div>";
-          free += '<p class="total-net">Líquido estimado após descontos: <strong>' + fmt(r.liquido) + "</strong></p>";
+          free += '<div class="total-value" id="totalValue" data-v="' + r.bruto + '">' + fmt(r.bruto) + "</div>";
+          free += '<p class="total-net">Líquido estimado após descontos: <strong id="netValue" data-v="' + r.liquido + '">' + fmt(r.liquido) + "</strong></p>";
           free += '<div class="free-rows">'
             + rowHTML("Saldo de salário", r.items[0].value)
             + (r.multa > 0 ? rowHTML("Multa do FGTS (" + (r.tipo === "acordo" ? "20%" : "40%") + ")", r.multa) : "")
@@ -1180,13 +1189,32 @@
           if (state.unlocked) {
             body.innerHTML += detailHTML(r);
           } else {
-            var sample = r.items.slice(0, 4).map(function (i) {
-              return '<div class="row"><span>' + i.label + "</span><span>" + fmt(i.value) + "</span></div>";
+            var explMap = [
+              [/Saldo de salário/, "Os dias que você trabalhou no mês da saída."],
+              [/Aviso prévio/, "O aviso pago em dinheiro pela empresa, com os dias extras por ano de casa."],
+              [/13º/, "O 13º salário proporcional aos meses trabalhados no ano."],
+              [/Férias vencidas/, "Férias que você já tinha direito e não tirou."],
+              [/1\/3 sobre férias vencidas/, "O terço a mais que a lei soma sobre as férias vencidas."],
+              [/Férias proporcionais/, "As férias do período atual, proporcionais aos meses trabalhados."],
+              [/1\/3 sobre férias proporcionais/, "O terço a mais que a lei soma sobre as férias proporcionais."],
+              [/Multa.*FGTS|FGTS.*multa/i, "A multa sobre o seu FGTS quando a empresa manda embora."],
+              [/FGTS/, "Os depósitos de FGTS do seu contrato."]
+            ];
+            function explDe(label) {
+              for (var k = 0; k < explMap.length; k++) if (explMap[k][0].test(label)) return explMap[k][1];
+              return "Verba calculada a partir dos seus dados, com a base e a conta na memória de cálculo.";
+            }
+            var visiveis = r.items.filter(function (i) { return !i.info && i.value > 0; }).slice(0, 8);
+            if (r.multa > 0) visiveis.push({ label: "Multa do FGTS (" + (r.tipo === "acordo" ? "20%" : "40%") + ")", value: r.multa });
+            var irows = visiveis.map(function (i, ix) {
+              return '<div class="irow" style="animation-delay:' + (ix * 120) + 'ms"><div class="irow-top"><b>' + i.label + '</b><span style="display:flex;align-items:center;gap:8px;"><span class="ival">' + fmt(i.value) + '</span><span class="itap">toque</span></span></div><div class="iexp">' + explDe(i.label) + "</div></div>";
             }).join("");
             body.innerHTML += '<div class="locked-box">'
               + '<h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> Não assine nada sem este documento</h4>'
-              + "<p>Esse é o detalhamento que você leva no celular quando o RH chamar: cada verba com o valor exato, os descontos de INSS e IRRF e as observações para conferir linha por linha com o seu TRCT — antes de assinar. Um contador pode cobrar R$ 100 e um advogado, R$ 200 por esse mesmo cálculo. Aqui, por menos de R$ 10, você baixa o TRCT com os cálculos já feitos.</p>"
-              + '<div class="blur-rows" aria-hidden="true">' + sample + "</div>"
+              + '<p class="pitch-big">Agora leve para o seu patrão, detalhado.</p>'
+              + "<p>Assim não tem como deixar de pagar alguma coisa: cada verba, cada desconto, linha por linha, no documento igual ao da empresa — para conferir com o seu TRCT antes de assinar. Um contador pode cobrar R$ 100 e um advogado, R$ 200 por esse mesmo cálculo. Aqui, por apenas R$ 9,99, você baixa tudo pronto.</p>"
+              + '<div class="irows">' + irows + "</div>"
+              + '<p style="margin:-6px 0 14px;font-size:.82rem;">Toque em cada verba para entender o que é. Os valores exatos aparecem no documento liberado.</p>'
               + '<div class="field" style="margin-bottom:12px;"><label for="buyerEmail">Seu e-mail (o mesmo que você usa no pagamento)</label>'
               + '<input type="email" id="buyerEmail" autocomplete="email" placeholder="voce@email.com" /></div>'
               + '<div class="unlock-price"><div class="p"><small>Pagamento único</small>R$ 9,99</div>'
@@ -1213,6 +1241,23 @@
             $("unlockCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
             $("opNum").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
           }
+          Array.prototype.forEach.call(body.querySelectorAll(".irow"), function (el) {
+            el.addEventListener("click", function () { el.classList.toggle("open"); });
+          });
+          (function countUp() {
+            var els = [byId("totalValue"), byId("netValue")].filter(Boolean);
+            if (!els.length) return;
+            var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            if (reduce) return;
+            var t0 = null, dur = 1150;
+            function frame(ts) {
+              if (!t0) t0 = ts;
+              var p = Math.min(1, (ts - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+              els.forEach(function (el) { el.textContent = fmt(parseFloat(el.getAttribute("data-v")) * e); });
+              if (p < 1) requestAnimationFrame(frame);
+            }
+            requestAnimationFrame(frame);
+          })();
           if (!restoring) body.scrollIntoView({ behavior: "smooth", block: "nearest" });
           if (!state.unlocked) applyStoredPaid();
         }
