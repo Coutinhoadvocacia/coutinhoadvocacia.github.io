@@ -474,6 +474,7 @@
       .wstep { display: none; }
       .wstep.on { display: block; animation: wfade .3s ease; }
       @keyframes wfade { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+      .wiz-q { display: block; font-size: 1.45rem; font-weight: 800; line-height: 1.25; color: #fff; margin: 6px 0 16px; }
       .wopts { display: grid; gap: 10px; margin: 8px 0 6px; }
       .wopt { padding: 16px; border: 2px solid #dfe2ec; border-radius: 14px; background: #fff; font-size: 1.08rem; font-weight: 700; text-align: left; cursor: pointer; color: #14161c; width: 100%; }
       .wopt.sel { border-color: #b98a2f; background: #fdf6e0; }
@@ -687,7 +688,7 @@
 
               <div class="field-row">
                 <div class="field">
-                  <label for="feriasVencidas">Você tem férias que ainda não tirou?</label>
+                  <label for="feriasVencidas">Você tem férias vencidas, que ainda não tirou?</label>
                   <select id="feriasVencidas">
                     <option value="0">Não tenho</option>
                     <option value="1">Sim — 1 período</option>
@@ -2105,7 +2106,7 @@
   function buildOptions(st, panel) {
     var sel = st.sel, field = st.nodes[0];
     var label = field.querySelector("label");
-    if (label) label.style.display = "none";
+    if (label) label.classList.add("wiz-q");
     sel.style.display = "none";
     var wrap = document.createElement("div");
     wrap.className = "wopts";
