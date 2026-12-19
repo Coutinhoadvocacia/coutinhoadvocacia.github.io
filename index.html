@@ -1241,6 +1241,18 @@
             $("unlockCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
             $("opNum").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
           }
+          var ncb = document.createElement("button");
+          ncb.className = "btn btn-outline";
+          ncb.id = "newCalcBtn";
+          ncb.type = "button";
+          ncb.style.cssText = "width:100%;margin-top:16px;";
+          ncb.textContent = "Fazer um novo cálculo";
+          ncb.addEventListener("click", function () {
+            try { localStorage.removeItem("xp_calc_v1"); } catch (e) {}
+            window.scrollTo(0, 0);
+            location.reload();
+          });
+          body.appendChild(ncb);
           Array.prototype.forEach.call(body.querySelectorAll(".irow"), function (el) {
             el.addEventListener("click", function () { el.classList.toggle("open"); });
           });
