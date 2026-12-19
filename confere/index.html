@@ -424,19 +424,27 @@ function rowHTML(r) {
   if (r.erro) return "<tr class='err'><td>" + r.nome + " <span class='tag tag-err'>FALTOU</span></td><td class='v'>" + moneyBR(r.pago) + "</td><td class='v'>" + moneyBR(r.esperado) + "</td></tr>";
   return "<tr class='okk'><td>" + r.nome + " <span class='tag tag-ok'>OK</span></td><td class='v'>" + moneyBR(r.pago) + "</td><td class='v'>" + moneyBR(r.esperado) + "</td></tr>";
 }
+function bandOf(total) {
+  if (total < 500) return { n: "POUCO", faixa: "até R$ 500", emoji: "⚠️", cor: "var(--warn)", frase: "Está errado — mas o erro é pouco." };
+  if (total < 1000) return { n: "MÉDIO", faixa: "de R$ 500 a R$ 1.000", emoji: "⚠️", cor: "var(--warn)", frase: "Está errado — erro médio, nem pouco nem muito." };
+  if (total < 2000) return { n: "ALTO", faixa: "de R$ 1.000 a R$ 2.000", emoji: "🚨", cor: "var(--bad)", frase: "Está errado — e o erro é ALTO." };
+  return { n: "MUITO ALTO", faixa: "mais de R$ 2.000", emoji: "🚨🚨", cor: "var(--bad)", frase: "Está MUITO errado — o erro é MUITO ALTO." };
+}
 function renderVerdict() {
   var res = state.result.res;
   var erros = res.rows.filter(function (r) { return r.erro; });
-  $("alert500").classList.toggle("hidden", !(res.total > 500));
+  $("alert500").classList.add("hidden");
   if (res.total > 0) {
+    var b = bandOf(res.total);
     $("okBox").classList.add("hidden"); $("payBox").classList.remove("hidden");
-    $("verdictBody").innerHTML = "<p class='verdict'>⚠️ O cálculo da empresa está <span style='color:var(--bad)'>errado</span>.</p>" +
-      "<p style='margin-top:6px'>Encontramos " + erros.length + (erros.length === 1 ? " diferença" : " diferenças") + ". Somando tudo, pode faltar:</p>" +
-      "<div class='bigmoney'>" + moneyBR(res.total) + "</div>" +
-      "<p class='center' style='color:var(--mut)'>a seu favor — além do que a empresa calculou.</p>";
-    var tb = "<table><tr><th>Verba</th><th style='text-align:right'>Empresa pagou</th><th style='text-align:right'>O certo era</th></tr>";
+    $("verdictBody").innerHTML = "<p class='verdict'>" + b.emoji + " O cálculo da empresa está <span style='color:" + b.cor + "'>errado</span>.</p>" +
+      "<p style='margin-top:8px;font-size:1.12rem;font-weight:800;color:" + b.cor + "'>" + b.frase + "</p>" +
+      "<p style='margin-top:6px'>Nível do erro: <b>" + b.n + "</b> (" + b.faixa + ") · " + erros.length + (erros.length === 1 ? " diferença encontrada" : " diferenças encontradas") + ".</p>" +
+      "<div class='bigmoney blur' id='totalBlur'>" + moneyBR(res.total) + "</div>" +
+      "<p class='center' style='color:var(--mut)'>O valor exato e os cálculos estão embaçados — aparecem no relatório completo.</p>";
+    var tb = "<div class='blur' id='tableBlur'><table><tr><th>Verba</th><th style='text-align:right'>Empresa pagou</th><th style='text-align:right'>O certo era</th></tr>";
     res.rows.forEach(function (r) { tb += rowHTML(r); });
-    tb += "</table><p class='note'>A explicação de cada erro e o PDF estão no relatório completo.</p>";
+    tb += "</table></div><p class='note'>A explicação de cada erro e o PDF estão no relatório completo.</p>";
     $("verdictTable").innerHTML = tb;
   } else {
     $("payBox").classList.add("hidden"); $("reportBox").classList.add("hidden"); $("okBox").classList.remove("hidden");
@@ -548,6 +556,9 @@ $("btnUnlock").addEventListener("click", function () {
 });
 function applyPaid(op, codigo) {
   $("payBox").classList.add("hidden");
+  var tb = $("tableBlur"), tt = $("totalBlur");
+  if (tb) tb.classList.remove("blur");
+  if (tt) tt.classList.remove("blur");
   $("reportBox").classList.remove("hidden");
   $("unlockCode").textContent = codigo;
   $("unlockOp").textContent = op && op !== "—" ? ("Operação Mercado Pago: " + op) : "";
