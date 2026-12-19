@@ -1768,7 +1768,13 @@
               if (codeEl) codeEl.value = j.codigo;
               tryUnlock();
             } else if (j && j.erro === "pagamento_nao_aprovado") {
-              fail("Achamos a operação, mas o pagamento ainda não consta como aprovado. Se você acabou de pagar, aguarde um minuto e verifique de novo.");
+              if (j.status === "rejected" || j.status === "cancelled") {
+                fail("O pagamento dessa operação não foi concluído (recusado ou cancelado) — nada foi cobrado. Para liberar seu detalhamento, toque em Pagar no checkout seguro, logo acima, e tente de novo; se foi no cartão, use outro cartão ou o Pix.");
+              } else {
+                fail("Achamos a operação, mas o pagamento ainda não consta como aprovado. Se você acabou de pagar, aguarde um minuto e verifique de novo.");
+              }
+            } else if (j && j.erro === "falha_consulta") {
+              fail("A conferência falhou agora há pouco. Aguarde um instante e toque em Verificar de novo — ou use o código de liberação, se tiver.");
             } else if (j && j.erro === "nao_e_xp") {
               fail("Essa operação não é deste cálculo. Confira o nº no seu comprovante do Mercado Pago.");
             } else {
