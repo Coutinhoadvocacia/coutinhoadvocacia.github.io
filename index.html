@@ -1208,6 +1208,21 @@
           acordo: "Acordo (art. 484-A)",
           justa_causa: "Demissão por justa causa"
         };
+        // Seguro-desemprego: regra simples aprovada (sem perguntar beneficios anteriores).
+        // So na dispensa sem justa causa: 12-23 meses = 4 parcelas; 24+ meses = 5 parcelas.
+        function seguroInfo(r) {
+          if (!r || r.tipo !== "sem_justa_causa" || !r.adm || !r.dem) return null;
+          var months = (r.dem.getFullYear() - r.adm.getFullYear()) * 12 + (r.dem.getMonth() - r.adm.getMonth()) - (r.dem.getDate() < r.adm.getDate() ? 1 : 0);
+          if (months < 12) return null;
+          var parcelas = months >= 24 ? 5 : 4;
+          var media = r.salario || 0;
+          var valor;
+          if (media <= 2138.76) valor = media * 0.8;
+          else if (media <= 3564.96) valor = 1711.01 + (media - 2138.76) * 0.5;
+          else valor = 2424.11;
+          if (media >= 1621 && valor < 1621) valor = 1621;
+          return { months: months, parcelas: parcelas, valor: valor, total: valor * parcelas };
+        }
         function rowHTML(label, value, cls) {
           return '<div class="row"><span>' + label + "</span><strong" + (cls ? ' class="' + cls + '"' : "") + ">" + fmt(value) + "</strong></div>";
         }
@@ -1262,6 +1277,7 @@
               + '<h4><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 018 0v3"/></svg> Não assine nada sem este documento</h4>'
               + '<p class="pitch-big">Agora leve para o seu patrão, detalhado.</p>'
               + "<p>Assim não tem como deixar de pagar alguma coisa: cada verba, cada desconto, linha por linha, no documento igual ao da empresa — para conferir com o seu TRCT antes de assinar. Um contador pode cobrar R$ 100 e um advogado, R$ 200 por esse mesmo cálculo. Aqui, por apenas R$ 9,99, você baixa tudo pronto.</p>"
+              + (function () { var sg = seguroInfo(r); return sg ? '<div style="border:1.5px dashed #c9a86a;border-radius:12px;padding:12px 14px;margin:0 0 14px;font-size:.95rem;">🎁 <strong>BÔNUS:</strong> você adquiriu mais um bônus — o <strong>cálculo do seu seguro-desemprego</strong>. Pelo seu tempo de casa, são <strong>' + sg.parcelas + " parcelas de " + fmt(sg.valor) + "</strong>, numa <strong>página separada do seu PDF</strong>, com o passo a passo para pedir o seu.</div>" : ""; })()
               + '<div class="irows">' + irows + "</div>"
               + '<p style="margin:-6px 0 14px;font-size:.82rem;">Toque em cada verba para entender o que é. Os valores exatos aparecem no documento liberado.</p>'
               + '<div class="field" style="margin-bottom:12px;"><label for="buyerEmail">Seu e-mail (o mesmo que você usa no pagamento)</label>'
@@ -1355,6 +1371,10 @@
             + "<p>Seu detalhamento completo está liberado. Baixe o PDF agora e guarde no celular para conferir na hora de assinar.</p></div>"
             + "</div>";
           h += '<button class="btn btn-gold" id="dlBtnTop" type="button" style="width:100%;font-size:1.18rem;padding:17px 20px;margin:4px 0 16px;">Baixar meu PDF agora</button>';
+          var sgD = seguroInfo(r);
+          if (sgD) {
+            h += '<div style="border:1.5px dashed #c9a86a;border-radius:12px;padding:12px 14px;margin:0 0 16px;font-size:.95rem;">🎁 <strong>Bônus incluído:</strong> seu PDF tem uma página separada com o cálculo do seu seguro-desemprego — <strong>' + sgD.parcelas + " parcelas de " + fmt(sgD.valor) + "</strong> — e o passo a passo para pedir.</div>";
+          }
           var codSalvo = null;
           try { var pv = JSON.parse(localStorage.getItem("xp_paid_v1") || "null"); if (pv && pv.codigo) codSalvo = pv; } catch (e) {}
           if (codSalvo) {
@@ -1874,6 +1894,29 @@
             "5. Conferência: ______________________________  CRC/Responsável: ______________________________"
           ];
           obs.forEach(function (o) { para(o, 8.5, 1.2); });
+
+          /* ================= BÔNUS — SEGURO-DESEMPREGO (página separada) ================= */
+          var segPdf = seguroInfo(r);
+          if (segPdf) {
+            doc.addPage(); y = 14;
+            titleBlock("BÔNUS — SEGURO-DESEMPREGO", "Estimativa simplificada — página separada do TRCT e da memória de cálculo");
+            para("Você foi dispensado sem justa causa com " + tenureExact(r.adm, r.dem) + " de casa. Nesse caso, além da rescisão, você pode ter direito ao seguro-desemprego. Segue a estimativa pelo padrão mais comum:", 9, 3);
+            sectionBar("SUA ESTIMATIVA");
+            fgtsRow("Tempo de casa considerado", tenureExact(r.adm, r.dem));
+            fgtsRow("Número de parcelas", segPdf.parcelas + " parcelas");
+            fgtsRow("Valor estimado de cada parcela", "R$ " + fmtNum(segPdf.valor));
+            fgtsRow("Total estimado do benefício (" + segPdf.parcelas + " parcelas)", "R$ " + fmtNum(segPdf.total));
+            y += 4;
+            sectionBar("COMO PEDIR O SEU");
+            para("1. Prazo: peça de 7 a 120 dias depois da data da demissão. Não deixe passar.", 9, 1.5);
+            para("2. Onde: pelo aplicativo Carteira de Trabalho Digital, pelo site gov.br ou numa agência do Ministério do Trabalho / SINE.", 9, 1.5);
+            para("3. Leve (ou tenha em mãos): o TRCT, o requerimento do seguro-desemprego que a empresa entrega na demissão, sua Carteira de Trabalho e um documento com foto.", 9, 1.5);
+            para("4. As parcelas caem em conta na Caixa (ou na conta que você indicar) a cada 30 dias, a partir de cerca de 30 dias do pedido.", 9, 3);
+            sectionBar("OBSERVAÇÕES");
+            para("1. Estimativa simplificada, feita com o salário informado nesta simulação (R$ " + fmtNum(r.salario) + "). O valor oficial de cada parcela é calculado pela média dos últimos 3 salários, respeitando o piso de um salário mínimo (R$ 1.621,00) e o teto da tabela vigente.", 8.5, 1.2);
+            para("2. Quantidade de parcelas pelo padrão mais comum (Lei nº 7.998/1990): de 12 a 23 meses trabalhados, 4 parcelas; 24 meses ou mais, 5 parcelas. Quem já recebeu seguro-desemprego antes pode ter quantidade diferente.", 8.5, 1.2);
+            para("3. O seguro-desemprego é devido na dispensa sem justa causa. Esta página é uma estimativa de conferência e não substitui a análise oficial feita no requerimento.", 8.5, 1.2);
+          }
 
           var totalPages = doc.getNumberOfPages();
           for (var p = 1; p <= totalPages; p++) { doc.setPage(p); drawFooter(p); }
