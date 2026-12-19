@@ -577,6 +577,7 @@ function renderReport() {
     else h += "<p style='margin-top:10px'><b style='color:var(--ok)'>" + r.nome + " — certo.</b> <span style='color:var(--mut)'>Pago " + moneyBR(r.pago) + ", esperado " + moneyBR(r.esperado) + ".</span></p>";
   });
   h += "<p style='margin-top:14px'><b>Total que pode faltar a seu favor: " + moneyBR(res.total) + "</b></p>";
+  if (res.total > 2000) h += "<div style='margin-top:14px;background:#072e19;border:1px solid var(--acc);border-radius:14px;padding:14px'><b style='font-size:17px'>O valor faltando é ALTO. Vale falar com um advogado.</b><p style='margin-top:6px'>Dr. Saulo Coutinho — Advogado Trabalhista</p><a href='https://wa.me/5596991993420?text=Oi%2C%20Dr.%20Saulo.%20Conferi%20minha%20rescis%C3%A3o%20na%20XP%20Confere%20e%20faltou%20um%20valor%20alto.%20Pode%20avaliar%20meu%20caso%3F' target='_blank' rel='noopener' style='display:block;margin-top:10px;background:#25d366;color:#04240f;font-weight:800;text-align:center;padding:13px;border-radius:12px;text-decoration:none'>Chamar no WhatsApp (96) 99199-3420</a></div>";
   h += "<p style='margin-top:6px;color:var(--mut)'>Leve este relatório na empresa e peça a correção por escrito. Se a empresa se recusar a corrigir, procure a Justiça do Trabalho — você tem até 2 anos após a saída para cobrar.</p>";
   $("reportBody").innerHTML = h;
 }
@@ -584,18 +585,80 @@ $("btnPdf").addEventListener("click", function () {
   if (!state.result) return;
   var res = state.result.res;
   var doc = new window.jspdf.jsPDF();
-  var y = 18;
-  function line(t, size, bold) { doc.setFontSize(size || 11); doc.setFont("helvetica", bold ? "bold" : "normal"); var ls = doc.splitTextToSize(t, 180); doc.text(ls, 15, y); y += (size || 11) * 0.55 * ls.length + 3; if (y > 275) { doc.addPage(); y = 18; } }
-  line("XP CONFERE — Relatório de conferência da rescisão", 15, true);
-  line("Salário: " + moneyBR(state.result.sal) + " · Entrada: " + dateBR(state.result.adm) + " · Saída: " + dateBR(state.result.dem), 10);
-  line("Resultado: " + (res.total > 0 ? ("o cálculo da empresa está ERRADO. Pode faltar " + moneyBR(res.total) + " a seu favor.") : "o cálculo está certo."), 12, true);
-  res.rows.forEach(function (r) {
-    line(r.nome + ": empresa pagou " + moneyBR(r.pago) + " · o certo era " + moneyBR(r.esperado) + (r.erro ? (" · FALTOU " + moneyBR(r.diff)) : " · OK"), 11);
-    if (r.erro && r.obs) line("  " + r.obs, 10);
+  var M = 14, CW = 182;
+  /* Cabecalho verde da marca */
+  doc.setFillColor(7, 46, 25); doc.rect(0, 0, 210, 30, "F");
+  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(17);
+  doc.text("XP CONFERE", M, 13);
+  doc.setFontSize(12); doc.text("Relatório de conferência da rescisão", M, 21);
+  doc.setFont("helvetica", "normal"); doc.setFontSize(9);
+  doc.text("Gerado em " + new Date().toLocaleDateString("pt-BR") + " · xpcalculo.com.br/confere", M, 27);
+  doc.setTextColor(0, 0, 0);
+  var y = 40;
+  doc.setFontSize(11);
+  doc.text("Salário: " + moneyBR(state.result.sal) + "  ·  Entrada: " + dateBR(state.result.adm) + "  ·  Saída: " + dateBR(state.result.dem), M, y); y += 9;
+  /* Faixa do resultado */
+  if (res.total > 0) {
+    doc.setFillColor(198, 34, 34); doc.rect(M, y - 6, CW, 15, "F");
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(12.5);
+    doc.text("RESULTADO: O CÁLCULO DA EMPRESA ESTÁ ERRADO", M + 4, y + 1);
+    doc.setFontSize(11); doc.text("Pode faltar " + moneyBR(res.total) + " a seu favor — o que está errado está em vermelho:", M + 4, y + 7);
+  } else {
+    doc.setFillColor(22, 130, 60); doc.rect(M, y - 6, CW, 15, "F");
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(12.5);
+    doc.text("RESULTADO: CÁLCULO DENTRO DO ESPERADO", M + 4, y + 1);
+    doc.setFontSize(11); doc.text("Nada faltando nas verbas conferidas. Guarde este relatório.", M + 4, y + 7);
+  }
+  doc.setTextColor(0, 0, 0); y += 16;
+  /* Tabela comparativa: pagou x certo x diferenca */
+  var cols = [M, M + 74, M + 110, M + 146];
+  doc.setFillColor(20, 40, 28); doc.rect(M, y - 5, CW, 9, "F");
+  doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
+  doc.text("Verba", cols[0] + 2, y + 1); doc.text("Pagou", cols[1] + 2, y + 1);
+  doc.text("O certo era", cols[2] + 2, y + 1); doc.text("Diferença", cols[3] + 2, y + 1);
+  doc.setTextColor(0, 0, 0); y += 10;
+  res.rows.forEach(function (r, idx) {
+    var nameLines = doc.splitTextToSize(r.nome, 70);
+    var obsLines = (r.erro && r.obs) ? doc.splitTextToSize(r.obs, 70) : [];
+    var hgt = Math.max(nameLines.length * 5.2, 7) + obsLines.length * 4.4 + 3;
+    if (y + hgt > 282) { doc.addPage(); y = 20; }
+    if (r.erro) { doc.setFillColor(253, 232, 232); doc.rect(M, y - 4.5, CW, hgt, "F"); }
+    else if (idx % 2 === 1) { doc.setFillColor(242, 247, 243); doc.rect(M, y - 4.5, CW, hgt, "F"); }
+    doc.setFont("helvetica", "bold"); doc.setFontSize(10.5);
+    nameLines.forEach(function (ln, i) { doc.text(ln, cols[0] + 2, y + i * 5.2); });
+    if (obsLines.length) { doc.setFont("helvetica", "normal"); doc.setFontSize(9); doc.setTextColor(110, 110, 110); obsLines.forEach(function (ln, i) { doc.text(ln, cols[0] + 2, y + nameLines.length * 5.2 + 1 + i * 4.4); }); doc.setTextColor(0, 0, 0); }
+    doc.setFontSize(10.5); doc.setFont("helvetica", "normal");
+    doc.text(moneyBR(r.pago), cols[1] + 2, y);
+    doc.setFont("helvetica", "bold"); doc.text(moneyBR(r.esperado), cols[2] + 2, y);
+    if (r.erro) { doc.setTextColor(198, 34, 34); doc.text("FALTOU", cols[3] + 2, y); doc.text(moneyBR(r.diff), cols[3] + 2, y + 5.5); doc.setTextColor(0, 0, 0); }
+    else { doc.setTextColor(22, 130, 60); doc.text("OK", cols[3] + 2, y); doc.setTextColor(0, 0, 0); }
+    doc.setFont("helvetica", "normal");
+    y += hgt + 1.5;
   });
-  line("Total a receber além do cálculo da empresa: " + moneyBR(res.total), 12, true);
-  line("Leve este relatório na empresa e peça a correção por escrito. Se a empresa se recusar, procure a Justiça do Trabalho — prazo de até 2 anos após a saída.", 10);
-  line("Estimativa de conferência gerada pela XP Confere. Não substitui a análise de um advogado.", 9);
+  /* Total em destaque */
+  if (res.total > 0) {
+    y += 4;
+    doc.setFillColor(253, 232, 232); doc.setDrawColor(198, 34, 34); doc.setLineWidth(0.7);
+    doc.rect(M, y - 6, CW, 16, "FD");
+    doc.setTextColor(198, 34, 34); doc.setFont("helvetica", "bold"); doc.setFontSize(13);
+    doc.text("TOTAL A RECEBER ALÉM DO CÁLCULO DA EMPRESA: " + moneyBR(res.total), M + 4, y + 3.5);
+    doc.setTextColor(0, 0, 0); y += 18;
+  }
+  /* Erro MUITO ALTO (acima de R$ 2.000): entra o contato do advogado */
+  if (res.total > 2000) {
+    doc.setFillColor(7, 46, 25); doc.rect(M, y - 5, CW, 24, "F");
+    doc.setTextColor(255, 255, 255); doc.setFont("helvetica", "bold"); doc.setFontSize(12);
+    doc.text("O valor faltando é ALTO. Vale falar com um advogado.", M + 4, y + 2);
+    doc.setFontSize(11.5); doc.text("Dr. Saulo Coutinho — Advogado Trabalhista", M + 4, y + 9);
+    doc.setFont("helvetica", "normal"); doc.setFontSize(11);
+    doc.text("WhatsApp: (96) 99199-3420", M + 4, y + 15.5);
+    doc.setTextColor(0, 0, 0); y += 28;
+  }
+  y += 2; doc.setFont("helvetica", "normal"); doc.setFontSize(10.5);
+  var fim = doc.splitTextToSize("Leve este relatório na empresa e peça a correção por escrito. Se a empresa se recusar, procure a Justiça do Trabalho — prazo de até 2 anos após a saída.", CW);
+  fim.forEach(function (ln) { doc.text(ln, M, y); y += 5.5; });
+  y += 4; doc.setFontSize(8.5); doc.setTextColor(110, 110, 110);
+  doc.text("Estimativa de conferência gerada pela XP Confere. Não substitui a análise de um advogado.", M, y);
   doc.save("xp-confere-relatorio.pdf");
 });
 $("btnReturn").addEventListener("click", function () {
