@@ -706,7 +706,7 @@
           <div class="steps" style="margin-top:38px;">
             <div class="step"><div class="n">1</div><h3>Preencha os dados</h3><p>Salário, datas e tipo de saída — demissão, pedido, acordo ou justa causa. Sem cadastro e sem senha: o cálculo gratuito não pede nada.</p></div>
             <div class="step"><div class="n">2</div><h3>Veja o total de graça</h3><p>O valor bruto e o líquido estimado da sua rescisão aparecem na hora. É o número que você precisa ter na cabeça.</p></div>
-            <div class="step"><div class="n">3</div><h3>Leve o PDF por R$ 9,99</h3><p>Você paga no checkout seguro do provedor. De volta aqui, digite o nº da operação e toque em Verificar meu pagamento: o detalhamento libera na hora — dá para ver na tela, ver o PDF e baixar o arquivo para ter em mãos quando precisar assinar qualquer documento. Seu cálculo fica salvo no aparelho: se a página fechar no pagamento, é só abrir o site de novo.</p></div>
+            <div class="step"><div class="n">3</div><h3>Leve o PDF por R$ 9,99</h3><p>Você paga no checkout seguro do provedor e volta para cá já com o detalhamento liberado, em segundos — dá para ver na tela, ver o PDF e baixar o arquivo para ter em mãos quando precisar assinar qualquer documento. Seu cálculo fica salvo no aparelho: se a página fechar no pagamento, é só abrir o site de novo.</p></div>
           </div>
         </div>
       </section>
@@ -806,7 +806,7 @@
             </details>
             <details>
               <summary>Como funciona o pagamento de R$ 9,99?</summary>
-              <p>Depois de calcular, toque em “Pagar no checkout seguro”: você é levado à página de pagamento do provedor, fora deste site, e paga os R$ 9,99. Depois de pagar, volte a esta página (se ela tiver fechado, abra o site de novo — seu cálculo fica salvo neste aparelho), digite o nº da operação, que está no comprovante e no app do Mercado Pago, e toque em “Verificar meu pagamento”: a conferência é automática e o detalhamento libera na hora, com o PDF do TRCT + memória de cálculo para ver e baixar. Se você recebeu um código de liberação, ele também funciona: digite o nº da operação e o código e toque em “Liberar com o código”.</p>
+              <p>Depois de calcular, toque em “Pagar no checkout seguro”: você é levado à página de pagamento do provedor, fora deste site, e paga os R$ 9,99. Ao concluir, você volta automaticamente para esta página e o detalhamento libera sozinho, em segundos, com o PDF do TRCT + memória de cálculo para ver e baixar. Se a volta automática falhar (feche o app do banco, por exemplo), abra o site de novo — seu cálculo fica salvo neste aparelho —, digite o nº da operação, que está no comprovante e no app do Mercado Pago, e toque em “Verificar meu pagamento”. Se você recebeu um código de liberação, ele também funciona: digite o nº da operação e o código e toque em “Liberar com o código”.</p>
             </details>
             <details>
               <summary>Não sei meu saldo do FGTS. E agora?</summary>
@@ -1152,8 +1152,9 @@
               + '<div class="field" style="margin-bottom:12px;"><label for="buyerEmail">Seu e-mail (o mesmo que você usa no pagamento)</label>'
               + '<input type="email" id="buyerEmail" autocomplete="email" placeholder="voce@email.com" /></div>'
               + '<div class="unlock-price"><div class="p"><small>Pagamento único</small>R$ 9,99</div>'
-              + '<a class="btn btn-gold" id="payBtn" href="' + CHECKOUT_URL + '" target="_blank" rel="noopener noreferrer">Pagar no checkout seguro</a></div>'
-              + '<p style="margin-top:12px;">O pagamento é feito na página segura do provedor, fora deste site. <strong>Seu cálculo fica salvo neste aparelho</strong>: se a página fechar durante o pagamento, abra o site de novo que ele volta. Depois de pagar, volte aqui, digite o <strong>nº da operação</strong> (está no comprovante e no app do Mercado Pago) e toque em <strong>Verificar meu pagamento</strong> — a liberação é na hora, sem código e sem esperar ninguém.</p>'
+              + '<a class="btn btn-gold" id="payBtn" href="' + CHECKOUT_URL + '" rel="noopener noreferrer">Pagar no checkout seguro</a></div>'
+              + '<p id="payStatus" hidden style="margin-top:12px;font-weight:700;color:var(--gold,#c9a86a);"></p>'
+              + '<p style="margin-top:12px;">O pagamento é feito na página segura do provedor, fora deste site. <strong>Depois de pagar, você volta para cá e o detalhamento libera sozinho, em segundos.</strong> Seu cálculo fica salvo neste aparelho: se a página fechar durante o pagamento, abra o site de novo que ele volta. Se a volta automática falhar, digite o <strong>nº da operação</strong> (está no comprovante e no app do Mercado Pago) e toque em <strong>Verificar meu pagamento</strong> — a liberação é na hora, sem código e sem esperar ninguém.</p>'
               + '<p class="unlock-help">Se você tiver um código de liberação, ele continua valendo nos campos abaixo. Travou em alguma etapa? Chame no WhatsApp (96) 99199-3420.</p>'
               + '<button class="btn btn-outline" id="paidBtn" type="button" style="width:100%;">Já paguei — ir para a liberação</button>'
               + '<div class="unlock-fields" id="unlockFields">'
@@ -1167,13 +1168,14 @@
               + "</div>"
               + "</div>";
             $("paidBtn").addEventListener("click", scrollToUnlock);
-            $("payBtn").addEventListener("click", registerAttempt);
+            $("payBtn").addEventListener("click", startCheckout);
             $("verifyBtn").addEventListener("click", verifyPayment);
             $("unlockBtn").addEventListener("click", tryUnlock);
             $("unlockCode").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
             $("opNum").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); tryUnlock(); } });
           }
           if (!restoring) body.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          if (!state.unlocked) applyStoredPaid();
         }
 
         function detailHTML(r) {
@@ -1690,14 +1692,19 @@
           toast("PDF baixado: TRCT + memória de cálculo.");
         }
         function downloadDetail() {
-          var doc = buildPDFDoc();
-          if (!doc) return;
-          savePdfBlob(doc.output("blob"));
+          try {
+            var doc = buildPDFDoc();
+            if (!doc) return;
+            savePdfBlob(doc.output("blob"));
+          } catch (e) {
+            toast("Não foi possível gerar o PDF agora. Toque em Ver o modelo (PDF) ou tente de novo em instantes.");
+          }
         }
         var pdfBlobUrl = null;
         function viewDetail() {
-          var doc = buildPDFDoc();
-          if (!doc) return;
+          var doc = null;
+          try { doc = buildPDFDoc(); } catch (e) { doc = null; }
+          if (!doc) { toast("Não foi possível gerar o PDF agora. Tente de novo em instantes."); return; }
           if (pdfBlobUrl) URL.revokeObjectURL(pdfBlobUrl);
           pdfBlobUrl = URL.createObjectURL(doc.output("blob"));
           $("pdfFrame").src = pdfBlobUrl;
@@ -1785,6 +1792,83 @@
             fail("Não foi possível verificar agora. Confira sua conexão e tente de novo — ou use o código de liberação, se tiver.");
           });
         }
+        /* ---------- Checkout proprio da ponte: paga e volta ja liberado ---------- */
+        function startCheckout(ev) {
+          if (ev) ev.preventDefault();
+          var btn = $("payBtn");
+          var emailEl = $("buyerEmail");
+          var payload = {
+            tipo: state.last ? state.last.tipo : "",
+            salario: (function () { var s = $("salario"); return s ? moneyVal(s) : null; })(),
+            bruto: state.last ? state.last.bruto : null,
+            liquido: state.last ? state.last.liquido : null,
+            email: emailEl ? (emailEl.value || "").trim().slice(0, 120) : ""
+          };
+          if (btn) btn.textContent = "Abrindo o pagamento…";
+          fetch(PONTE_URL + "/criar-checkout", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(payload) }).then(function (resp) { return resp.json(); }).then(function (j) {
+            if (j && j.ok && j.init_point) {
+              window.location.href = j.init_point;
+            } else {
+              fallbackCheckout(btn);
+            }
+          }).catch(function () { fallbackCheckout(btn); });
+        }
+        function fallbackCheckout(btn) {
+          registerAttempt();
+          window.open(CHECKOUT_URL, "_blank");
+          if (btn) btn.textContent = "Pagar no checkout seguro";
+          toast("Abrimos o pagamento em outra aba. Depois de pagar, volte aqui e toque em Verificar meu pagamento.");
+        }
+        function applyPaid(op, codigo) {
+          var opEl = $("opNum"), codeEl = $("unlockCode");
+          if (opEl) opEl.value = op;
+          if (codeEl) codeEl.value = codigo;
+          if (state.last && !state.unlocked) {
+            tryUnlock();
+          } else if (!state.last) {
+            toast("Pagamento confirmado! Faça seu cálculo que o detalhamento já vem liberado.");
+          }
+        }
+        function applyStoredPaid() {
+          try {
+            var raw = localStorage.getItem("xp_paid_v1");
+            if (!raw) return;
+            var p = JSON.parse(raw);
+            if (p && p.op && p.codigo) applyPaid(p.op, p.codigo);
+          } catch (e) {}
+        }
+        function checkReturn() {
+          var m = /[?&]tentativa=([a-zA-Z0-9]+)/.exec(window.location.search || "");
+          if (!m) return;
+          var t = m[1];
+          try { history.replaceState(null, "", window.location.pathname); } catch (e) {}
+          var tries = 0;
+          function showMsg(msg) {
+            var el = $("payStatus");
+            if (el) { el.hidden = false; el.textContent = msg; }
+          }
+          showMsg("Confirmando seu pagamento… não feche esta página.");
+          var iv = setInterval(function () {
+            tries++;
+            fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (resp) { return resp.json(); }).then(function (j) {
+              if (j && j.ok && j.op && j.codigo) {
+                clearInterval(iv);
+                try { localStorage.setItem("xp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); } catch (e) {}
+                showMsg("Pagamento confirmado! Liberando seu detalhamento…");
+                applyPaid(j.op, j.codigo);
+              } else if (tries >= 30) {
+                clearInterval(iv);
+                showMsg("Ainda não confirmamos seu pagamento. Se você já pagou, digite o nº da operação abaixo e toque em Verificar meu pagamento.");
+              }
+            }).catch(function () {
+              if (tries >= 30) {
+                clearInterval(iv);
+                showMsg("Não foi possível confirmar agora. Digite o nº da operação abaixo e toque em Verificar meu pagamento.");
+              }
+            });
+          }, 4000);
+        }
+
         // Restaura o ultimo calculo salvo neste aparelho (a pagina pode fechar no pagamento)
         (function restoreCalc() {
           try {
@@ -1792,6 +1876,10 @@
             if (!raw) return;
             var sv = JSON.parse(raw);
             if (!sv || !sv.r) return;
+            // Datas voltam do armazenamento como texto: revive para Date,
+            // senao o gerador de PDF quebra (r.dem.getDate nao existe em string).
+            if (sv.r.adm) sv.r.adm = new Date(sv.r.adm);
+            if (sv.r.dem) sv.r.dem = new Date(sv.r.dem);
             restoring = true;
             if (sv.unlocked) state.unlocked = true;
             render(sv.r);
@@ -1799,6 +1887,9 @@
             toast("Seu cálculo foi restaurado. Já pagou? Vá até a liberação e toque em Verificar meu pagamento.");
           } catch (e) { restoring = false; }
         })();
+
+        // Volta do pagamento pela ponte: confirma e libera sozinho
+        checkReturn();
 
         /* ---------- Checkout externo + liberacao por codigo ---------- */
         // Codigo valido = 8 primeiros caracteres (maiusculas) do SHA-256 de
