@@ -2156,6 +2156,9 @@
           });
         }
         function pollPix(t, st) {
+          // Guarda a tentativa: se a pagina fechar durante o pagamento (app do banco),
+          // ao reabrir o site a liberacao e retomada sozinha (resumePendingPix).
+          try { localStorage.setItem("xp_tentativa_v1", t); } catch (e) {}
           var tries = 0;
           var iv = setInterval(function () {
             tries++;
@@ -2195,6 +2198,25 @@
             var p = JSON.parse(raw);
             if (p && p.op && p.codigo) applyPaid(p.op, p.codigo);
           } catch (e) {}
+        }
+        // Retomada: a pagina fechou durante o pagamento e a pessoa reabriu o site.
+        // Se a tentativa salva ja foi paga, libera direto, sem pedir nada.
+        function resumePendingPix() {
+          var t = null;
+          try { t = localStorage.getItem("xp_tentativa_v1"); } catch (e) {}
+          if (!t) return;
+          try { if (localStorage.getItem("xp_paid_v1")) return; } catch (e) {}
+          var tries = 0;
+          var iv = setInterval(function () {
+            tries++;
+            fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (resp) { return resp.json(); }).then(function (j) {
+              if (j && j.ok && j.op && j.codigo) {
+                clearInterval(iv);
+                try { localStorage.setItem("xp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); localStorage.removeItem("xp_tentativa_v1"); } catch (e) {}
+                applyPaid(j.op, j.codigo);
+              } else if (tries >= 30) { clearInterval(iv); }
+            }).catch(function () { if (tries >= 30) clearInterval(iv); });
+          }, 4000);
         }
         function checkReturn() {
           var m = /[?&]tentativa=([a-zA-Z0-9]+)/.exec(window.location.search || "");
@@ -2277,6 +2299,8 @@
 
         // Volta do pagamento pela ponte: confirma e libera sozinho
         checkReturn();
+        // E se a pagina fechou durante o Pix e a pessoa so reabriu o site:
+        resumePendingPix();
 
         /* ---------- Checkout externo + liberacao por codigo ---------- */
         // Codigo valido = 8 primeiros caracteres (maiusculas) do SHA-256 de

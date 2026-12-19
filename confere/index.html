@@ -477,13 +477,16 @@ function startPix() {
   }).catch(function () { btn.disabled = false; btn.textContent = "Quero pagar com Pix — R$ 9,99"; alert("O Pix não abriu agora. Tente de novo em alguns segundos."); });
 }
 function pollPix(t, st) {
+  // Guarda a tentativa: se a pagina fechar durante o pagamento (app do banco),
+  // ao reabrir o site a liberacao e retomada sozinha.
+  try { localStorage.setItem("xpc_tentativa_v1", t); } catch (e) {}
   var tries = 0;
   var iv = setInterval(function () {
     tries++;
     fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok && j.op && j.codigo) {
         clearInterval(iv);
-        try { localStorage.setItem("xpc_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); } catch (e) {}
+        try { localStorage.setItem("xpc_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); localStorage.removeItem("xpc_tentativa_v1"); } catch (e) {}
         if (st) st.textContent = "Pagamento confirmado! Liberando seu relatório…";
         applyPaid(j.op, j.codigo);
       } else if (tries >= 150) { clearInterval(iv); if (st) st.textContent = "Ainda não detectamos o pagamento. Se já pagou, toque em 'Já fiz meu pagamento'."; }
@@ -606,7 +609,33 @@ $("btnReturn").addEventListener("click", function () {
     if (saved && saved.codigo) applyPaid(saved.op, saved.codigo);
   }
 });
-(function () { try { if (localStorage.getItem("xpc_paid_v1") && localStorage.getItem("xpc_calc_v1")) $("paidReturn").classList.remove("hidden"); } catch (e) {} })();
+(function () { try { if ((localStorage.getItem("xpc_paid_v1") || localStorage.getItem("xpc_tentativa_v1")) && localStorage.getItem("xpc_calc_v1")) $("paidReturn").classList.remove("hidden"); } catch (e) {} })();
+/* Retomada: a pagina fechou durante o Pix (app do banco) e a pessoa reabriu o site.
+   Se a tentativa salva ja foi paga, vai direto para o relatorio liberado. */
+(function resumePendingPix() {
+  var t = null;
+  try { t = localStorage.getItem("xpc_tentativa_v1"); if (localStorage.getItem("xpc_paid_v1")) return; } catch (e) {}
+  if (!t) return;
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.op && j.codigo) {
+        clearInterval(iv);
+        try { localStorage.setItem("xpc_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); localStorage.removeItem("xpc_tentativa_v1"); } catch (e) {}
+        var calc = null;
+        try { calc = JSON.parse(localStorage.getItem("xpc_calc_v1") || "null"); } catch (e) {}
+        if (calc) {
+          state.tipo = calc.tipo; state.aviso = calc.aviso; state.paid = calc.paid || {};
+          var adm = new Date(calc.adm), dem = new Date(calc.dem);
+          state.result = { sal: calc.sal, adm: adm, dem: dem, res: compareAll(calc.sal, adm, dem, calc.tipo, calc.aviso, state.paid) };
+          renderVerdict();
+          applyPaid(j.op, j.codigo);
+        }
+      } else if (tries >= 30) { clearInterval(iv); }
+    }).catch(function () { if (tries >= 30) clearInterval(iv); });
+  }, 4000);
+})();
 
 /* ---------- FGTS ---------- */
 function analyzeFgts(text) {

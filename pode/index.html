@@ -198,13 +198,16 @@ function startPix() {
   }).catch(function () { btn.disabled = false; btn.textContent = "Quero pagar com Pix — R$ 9,99"; alert("O Pix não abriu agora. Tente de novo em alguns segundos."); });
 }
 function pollPix(t, st) {
+  // Guarda a tentativa: se a pagina fechar durante o pagamento (app do banco),
+  // ao reabrir o site a liberacao e retomada sozinha.
+  try { localStorage.setItem("xpp_tentativa_v1", t); } catch (e) {}
   var tries = 0;
   var iv = setInterval(function () {
     tries++;
     fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
       if (j && j.ok && j.op && j.codigo) {
         clearInterval(iv);
-        try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); } catch (e) {}
+        try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); localStorage.removeItem("xpp_tentativa_v1"); } catch (e) {}
         if (st) st.textContent = "Pagamento confirmado! Liberando o guia…";
         applyPaid(j.op, j.codigo);
       } else if (tries >= 150) { clearInterval(iv); if (st) st.textContent = "Ainda não detectamos o pagamento. Se já pagou, toque em 'Já fiz meu pagamento'."; }
@@ -286,8 +289,23 @@ $("btnWa").addEventListener("click", function () {
 (function () {
   try {
     var saved = JSON.parse(localStorage.getItem("xpp_paid_v1") || "null");
-    if (saved && saved.codigo) { $("payBox").classList.add("hidden"); $("fullBox").classList.remove("hidden"); $("unlockCode").textContent = saved.codigo; if (saved.op && saved.op !== "—") $("unlockOp").textContent = "Operação Mercado Pago: " + saved.op; }
+    if (saved && saved.codigo) { $("payBox").classList.add("hidden"); $("fullBox").classList.remove("hidden"); $("unlockCode").textContent = saved.codigo; if (saved.op && saved.op !== "—") $("unlockOp").textContent = "Operação Mercado Pago: " + saved.op; return; }
   } catch (e) {}
+  // Retomada: a pagina fechou durante o Pix (app do banco) e a pessoa reabriu o site.
+  var t = null;
+  try { t = localStorage.getItem("xpp_tentativa_v1"); } catch (e) {}
+  if (!t) return;
+  var tries = 0;
+  var iv = setInterval(function () {
+    tries++;
+    fetch(PONTE_URL + "/status?tentativa=" + encodeURIComponent(t)).then(function (r) { return r.json(); }).then(function (j) {
+      if (j && j.ok && j.op && j.codigo) {
+        clearInterval(iv);
+        try { localStorage.setItem("xpp_paid_v1", JSON.stringify({ op: j.op, codigo: j.codigo })); localStorage.removeItem("xpp_tentativa_v1"); } catch (e) {}
+        applyPaid(j.op, j.codigo);
+      } else if (tries >= 30) { clearInterval(iv); }
+    }).catch(function () { if (tries >= 30) clearInterval(iv); });
+  }, 4000);
 })();
 </script>
 </body>
