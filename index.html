@@ -493,6 +493,7 @@
       .trust-strip div { background: var(--bg-soft, #f4f5fa); border: 1px solid #e3e6f0; border-radius: 14px; padding: 14px 16px; }
       .trust-strip strong { display: block; margin-bottom: 4px; }
       .trust-strip span { font-size: .92rem; color: #4b5064; }
+      .unlock-fields[hidden] { display: none !important; }
     </style>
   </head>
   <body>
@@ -2209,9 +2210,13 @@
       steps.forEach(function (s) { if (s.visibleIf) s.panel.style.display = s.visibleIf() ? "" : "none"; });
     } else { show(); }
   });
+  var subEl = form.querySelector(".sub");
+  var subOrig = subEl ? subEl.textContent : "";
+  function subForClassic(on) { if (subEl) subEl.textContent = on ? "Confira os dados e toque em calcular." : subOrig; }
   byId("wizToggle").addEventListener("click", function () {
     classic = !classic;
     form.classList.toggle("classic", classic);
+    subForClassic(classic);
     this.textContent = classic ? "Voltar às perguntas, uma de cada vez" : "Prefiro ver o formulário completo";
     if (classic) steps.forEach(function (s) { if (s.visibleIf) s.panel.style.display = s.visibleIf() ? "" : "none"; });
     else steps.forEach(function (s) { s.panel.style.display = ""; });
@@ -2223,6 +2228,7 @@
   if (rb && !rb.hidden) {
     classic = true;
     form.classList.add("classic");
+    subForClassic(true);
     byId("wizToggle").textContent = "Voltar às perguntas, uma de cada vez";
     steps.forEach(function (s) { if (s.visibleIf) s.panel.style.display = s.visibleIf() ? "" : "none"; });
   }
