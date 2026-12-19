@@ -258,6 +258,11 @@
       .detail-table .neg { color: var(--danger); }
       .detail-note { font-size: .85rem; color: var(--ink-soft); margin-top: 12px; }
       .detail-actions { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 16px; }
+      .extra-box { border: 1px solid #818cf8; border-radius: 14px; padding: 16px; margin-top: 18px; background: rgba(129,140,248,.07); }
+      .extra-box h4 { margin: 0 0 6px; font-size: 1.05rem; }
+      .extra-box p { margin: 0 0 12px; font-size: .93rem; }
+      .extra-box h5 { margin: 16px 0 10px; font-size: .95rem; }
+      .extra-box .field { margin-bottom: 12px; }
       .thanks-box {
         display: flex; gap: 14px; align-items: center;
         margin-top: 18px; padding: 16px 18px; border-radius: 14px;
@@ -1380,15 +1385,47 @@
           h += '<div class="detail-actions"><button class="btn btn-gold" id="viewBtn" type="button">Ver o modelo (PDF)</button>'
             + '<button class="btn btn-outline" id="dlBtn" type="button">Baixar o modelo (PDF)</button>'
             + '<button class="btn btn-outline" id="copyBtn" type="button">Copiar resumo</button></div>';
+          h += '<div class="extra-box" id="extraBox">'
+            + "<h4>Quer deixar o PDF mais completo?</h4>"
+            + "<p>O PDF saiu com alguns campos em branco — os dados que não perguntamos no cálculo: CNPJ e endereço da empresa, seu PIS, CTPS, sindicato e código sindical. Se você souber, preencha <strong>só o que quiser</strong> (é tudo opcional) e baixe o PDF atualizado, preenchido igual ao da empresa. Fica tudo salvo só neste aparelho.</p>"
+            + '<button class="btn btn-outline" id="extraToggle" type="button" style="width:100%;">Completar os dados do PDF (opcional)</button>'
+            + '<div id="extraForm" hidden>'
+            + "<h5>Empresa</h5>"
+            + '<div class="field"><label for="exEmpresaNome">Nome / razão social da empresa</label><input type="text" id="exEmpresaNome" autocomplete="off" /></div>'
+            + '<div class="field-row"><div class="field"><label for="exCnpj">CNPJ da empresa</label><input type="text" id="exCnpj" autocomplete="off" inputmode="numeric" placeholder="00.000.000/0000-00" /></div>'
+            + '<div class="field"><label for="exCargo">Sua função / cargo</label><input type="text" id="exCargo" autocomplete="off" /></div></div>'
+            + '<div class="field"><label for="exEmpEnd">Endereço da empresa (rua, nº)</label><input type="text" id="exEmpEnd" autocomplete="off" /></div>'
+            + '<div class="field-row"><div class="field"><label for="exEmpBairro">Bairro</label><input type="text" id="exEmpBairro" autocomplete="off" /></div>'
+            + '<div class="field"><label for="exEmpCidade">Cidade</label><input type="text" id="exEmpCidade" autocomplete="off" /></div></div>'
+            + '<div class="field-row"><div class="field"><label for="exEmpUF">UF</label><input type="text" id="exEmpUF" autocomplete="off" maxlength="2" placeholder="AP" /></div>'
+            + '<div class="field"><label for="exEmpCep">CEP da empresa</label><input type="text" id="exEmpCep" autocomplete="off" inputmode="numeric" /></div></div>'
+            + "<h5>Você</h5>"
+            + '<div class="field-row"><div class="field"><label for="exPis">PIS/PASEP</label><input type="text" id="exPis" autocomplete="off" inputmode="numeric" /></div>'
+            + '<div class="field"><label for="exCpf">CPF</label><input type="text" id="exCpf" autocomplete="off" inputmode="numeric" /></div></div>'
+            + '<div class="field-row"><div class="field"><label for="exCtps">Carteira de Trabalho (nº, série, UF)</label><input type="text" id="exCtps" autocomplete="off" /></div>'
+            + '<div class="field"><label for="exNasc">Data de nascimento</label><input type="text" id="exNasc" autocomplete="off" inputmode="numeric" placeholder="DD/MM/AAAA" /></div></div>'
+            + '<div class="field"><label for="exMae">Nome da sua mãe</label><input type="text" id="exMae" autocomplete="off" /></div>'
+            + '<div class="field"><label for="exTrabEnd">Seu endereço (rua, nº)</label><input type="text" id="exTrabEnd" autocomplete="off" /></div>'
+            + '<div class="field-row"><div class="field"><label for="exTrabBairro">Bairro</label><input type="text" id="exTrabBairro" autocomplete="off" /></div>'
+            + '<div class="field"><label for="exTrabCidade">Cidade</label><input type="text" id="exTrabCidade" autocomplete="off" /></div></div>'
+            + '<div class="field-row"><div class="field"><label for="exTrabUF">UF</label><input type="text" id="exTrabUF" autocomplete="off" maxlength="2" /></div>'
+            + '<div class="field"><label for="exTrabCep">Seu CEP</label><input type="text" id="exTrabCep" autocomplete="off" inputmode="numeric" /></div></div>'
+            + "<h5>Sindicato</h5>"
+            + '<div class="field"><label for="exSindNome">Nome do sindicato da sua categoria</label><input type="text" id="exSindNome" autocomplete="off" /></div>'
+            + '<div class="field"><label for="exSindCod">Código sindical</label><input type="text" id="exSindCod" autocomplete="off" /></div>'
+            + '<button class="btn btn-gold" id="extraSave" type="button" style="width:100%;">Atualizar e baixar o PDF completo</button>'
+            + "</div></div>";
           return h;
         }
 
         document.addEventListener("click", function (e) {
           var t = e.target;
-          var host = (t && t.closest) ? t.closest("#viewBtn, #dlBtn, #dlBtnTop, #copyBtn, #copyCodeBtn") : t;
+          var host = (t && t.closest) ? t.closest("#viewBtn, #dlBtn, #dlBtnTop, #copyBtn, #copyCodeBtn, #extraToggle, #extraSave") : t;
           if (!host) return;
           if (host.id === "viewBtn") viewDetail();
           if (host.id === "dlBtn" || host.id === "dlBtnTop") downloadDetail();
+          if (host.id === "extraToggle") toggleExtra();
+          if (host.id === "extraSave") { saveExtra(); downloadDetail(); }
           if (host.id === "copyCodeBtn") { var mc = document.getElementById("myCode"); if (mc) { try { navigator.clipboard.writeText(mc.textContent); } catch (e) {} toast("Código copiado!"); } }
           if (host.id === "copyBtn") copySummary();
         });
@@ -1738,23 +1775,24 @@
           }
 
           /* ================= TRCT ================= */
+          var X = getExtra();
           titleBlock("TERMO DE RESCISÃO DO CONTRATO DE TRABALHO", "SIMULAÇÃO — modelo conforme Portaria MTE nº 1.621/2010");
           sectionBar("IDENTIFICAÇÃO DO EMPREGADOR");
-          fieldPair("01 CNPJ/CEI", "", "02 Razão Social/Nome", r.empresa || "");
-          fieldPair("03 Endereço (logradouro, nº, andar, apartamento)", "", "04 Bairro", "");
-          fieldPair("05 Município", "", "06 UF", "");
-          fieldPair("07 CEP", "", "08 CNPJ/CEI Tomador/Obra", "");
+          fieldPair("01 CNPJ/CEI", X.cnpj || "", "02 Razão Social/Nome", X.empresaNome || r.empresa || "");
+          fieldPair("03 Endereço (logradouro, nº, andar, apartamento)", X.empEnd || "", "04 Bairro", X.empBairro || "");
+          fieldPair("05 Município", X.empCidade || "", "06 UF", X.empUF || "");
+          fieldPair("07 CEP", X.empCep || "", "08 CNPJ/CEI Tomador/Obra", "");
           y += 3;
           sectionBar("IDENTIFICAÇÃO DO TRABALHADOR");
-          fieldPair("10 PIS/PASEP", "", "11 Nome", r.nomeTrab || "");
-          fieldPair("12 Endereço (logradouro, nº, andar, apartamento)", "", "13 Bairro", "");
-          fieldPair("14 Município", "", "15 UF", "");
-          fieldPair("16 CEP", "", "17 Carteira de Trabalho (nº, série, UF)", "");
-          fieldPair("18 CPF", "", "19 Data de Nascimento", "");
-          fieldPair("20 Nome da Mãe", "", "", "");
+          fieldPair("10 PIS/PASEP", X.pis || "", "11 Nome", r.nomeTrab || "");
+          fieldPair("12 Endereço (logradouro, nº, andar, apartamento)", X.trabEnd || "", "13 Bairro", X.trabBairro || "");
+          fieldPair("14 Município", X.trabCidade || "", "15 UF", X.trabUF || "");
+          fieldPair("16 CEP", X.trabCep || "", "17 Carteira de Trabalho (nº, série, UF)", X.ctps || "");
+          fieldPair("18 CPF", X.cpf || "", "19 Data de Nascimento", X.nasc || "");
+          fieldPair("20 Nome da Mãe", X.mae || "", "", "");
           y += 3;
           sectionBar("DADOS DO CONTRATO");
-          fieldPair("21 Tipo de Contrato", "Contrato de trabalho por prazo indeterminado", "22 Cargo/Função", r.cargo || "");
+          fieldPair("21 Tipo de Contrato", "Contrato de trabalho por prazo indeterminado", "22 Cargo/Função", X.cargo || r.cargo || "");
           fieldPair("23 Remuneração p/ fins rescisórios", "R$ " + fmtNum(r.salario), "24 Data de Admissão", fmtDate(r.adm));
           fieldPair("25 Data do Aviso Prévio", fmtDate(r.dem), "26 Data de Afastamento", fmtDate(r.dem));
           fieldPair("27 Causa do Afastamento", causaCampo, "28 Código de Afastamento", causa.cod);
@@ -1795,6 +1833,9 @@
           y += 5;
 
           sectionBar("FORMALIZAÇÃO DA RESCISÃO");
+          if (X.sindNome || X.sindCod) {
+            para("Sindicato da categoria: " + (X.sindNome || "—") + (X.sindCod ? " — Código sindical: " + X.sindCod : ""), 8.5, 2);
+          }
           signBlock();
           y += 2;
           para("Foi prestada assistência gratuita ao trabalhador na forma do art. 477, § 1º, da CLT, quando aplicável. Este documento é uma simulação gerada pela ferramenta XP Cálculo Trabalhista.", 8.5, 0);
@@ -1872,9 +1913,61 @@
             var doc = buildPDFDoc();
             if (!doc) return;
             savePdfBlob(doc.output("blob"));
+            offerComplete();
           } catch (e) {
             toast("Não foi possível gerar o PDF agora. Toque em Ver o modelo (PDF) ou tente de novo em instantes.");
           }
+        }
+        /* ===== Dados complementares do PDF (opcionais, so neste aparelho) ===== */
+        var EXTRA_IDS = ["exEmpresaNome", "exCargo", "exCnpj", "exEmpEnd", "exEmpBairro", "exEmpCidade", "exEmpUF", "exEmpCep", "exPis", "exCpf", "exCtps", "exNasc", "exMae", "exTrabEnd", "exTrabBairro", "exTrabCidade", "exTrabUF", "exTrabCep", "exSindNome", "exSindCod"];
+        var EXTRA_KEYS = { exEmpresaNome: "empresaNome", exCargo: "cargo", exCnpj: "cnpj", exEmpEnd: "empEnd", exEmpBairro: "empBairro", exEmpCidade: "empCidade", exEmpUF: "empUF", exEmpCep: "empCep", exPis: "pis", exCpf: "cpf", exCtps: "ctps", exNasc: "nasc", exMae: "mae", exTrabEnd: "trabEnd", exTrabBairro: "trabBairro", exTrabCidade: "trabCidade", exTrabUF: "trabUF", exTrabCep: "trabCep", exSindNome: "sindNome", exSindCod: "sindCod" };
+        function getExtra() {
+          try { return JSON.parse(localStorage.getItem("xp_extra_v1") || "{}") || {}; } catch (e) { return {}; }
+        }
+        function saveExtra() {
+          var x = getExtra();
+          EXTRA_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (el) x[EXTRA_KEYS[id]] = (el.value || "").trim();
+          });
+          try { localStorage.setItem("xp_extra_v1", JSON.stringify(x)); } catch (e) {}
+          return x;
+        }
+        function initExtraForm() {
+          var x = getExtra();
+          var r = state.last || {};
+          EXTRA_IDS.forEach(function (id) {
+            var el = document.getElementById(id);
+            if (!el || el.value) return;
+            var v = x[EXTRA_KEYS[id]] || "";
+            if (!v && id === "exEmpresaNome") v = r.empresa || "";
+            if (!v && id === "exCargo") v = r.cargo || "";
+            if (v) el.value = v;
+            if (!el._xpBound) {
+              el._xpBound = true;
+              el.addEventListener("input", function () { saveExtra(); });
+            }
+          });
+        }
+        function toggleExtra() {
+          var f = document.getElementById("extraForm");
+          if (!f) return;
+          var open = f.hidden;
+          f.hidden = !open;
+          if (open) initExtraForm();
+        }
+        function offerComplete() {
+          // Depois que o PDF sai, pergunta se quer preencher o restante (1 vez por sessao de resultado).
+          var box = document.getElementById("extraBox");
+          var f = document.getElementById("extraForm");
+          if (!box || !f || !f.hidden) return;
+          var x = getExtra();
+          var filled = 0;
+          Object.keys(x).forEach(function (k) { if (x[k]) filled++; });
+          if (filled >= 4) return;
+          f.hidden = false;
+          initExtraForm();
+          setTimeout(function () { box.scrollIntoView({ behavior: "smooth", block: "center" }); }, 600);
         }
         var pdfBlobUrl = null;
         function viewDetail() {
