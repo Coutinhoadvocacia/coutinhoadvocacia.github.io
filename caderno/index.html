@@ -73,6 +73,8 @@ textarea:focus, input[type="text"]:focus{outline:4px solid var(--amarelo); outli
 #btn-como{width:100%; margin-top:.55rem;}
 /* Teste rápido */
 .tr-item{display:flex; gap:.8rem; align-items:flex-start; font-size:1.08rem; margin:.6rem 0; line-height:1.35;}
+.tr-item[data-acao]{cursor:pointer;}
+.tr-dica{font-size:.95rem; color:var(--cinza); margin-top:.4rem;}
 .tr-box{flex:0 0 36px; width:36px; height:36px; border:3px solid var(--marinho); border-radius:.45rem;
   display:flex; align-items:center; justify-content:center; font-weight:900; color:var(--verde); background:#fff; font-size:1.2rem;}
 .tr-item.feito .tr-box{background:#dff2df;}
@@ -584,17 +586,17 @@ function temAlgo(){
   return Object.keys(estado.v).some(function(k){ return !!val(k); }) || estado.rev.length > 0;
 }
 var TESTE = [
-  {pergunta:"Você sabe onde está a escritura da sua casa?", ok:function(){ return !!val("doc_escrituras") || temConteudoParte(5); }},
-  {pergunta:"Alguém da sua família sabe as suas senhas?", ok:function(){ return temConteudoParte(3); }},
-  {pergunta:"O seu carro está no seu nome mesmo?", ok:function(){ return temConteudoParte(5); }},
-  {pergunta:"A sua família sabe o que você quer no seu funeral?", ok:function(){ return temConteudoParte(10); }},
-  {pergunta:"Se você faltar amanhã, alguém acha as suas contas em 10 minutos?", ok:function(){ return temConteudoParte(4); }}
+  {pergunta:"Você sabe onde está a escritura da sua casa?", parte:5, ok:function(){ return !!val("doc_escrituras") || temConteudoParte(5); }},
+  {pergunta:"Alguém da sua família sabe as suas senhas?", parte:3, ok:function(){ return temConteudoParte(3); }},
+  {pergunta:"O seu carro está no seu nome mesmo?", parte:5, ok:function(){ return temConteudoParte(5); }},
+  {pergunta:"A sua família sabe o que você quer no seu funeral?", parte:10, ok:function(){ return temConteudoParte(10); }},
+  {pergunta:"Se você faltar amanhã, alguém acha as suas contas em 10 minutos?", parte:4, ok:function(){ return temConteudoParte(4); }}
 ];
 function testeHTML(prefixo){
   return TESTE.map(function(t, i){
-    return '<div class="tr-item" data-tr="' + i + '"><div class="tr-box" id="' + prefixo + '-box-' + i + '"></div>'
+    return '<div class="tr-item" data-tr="' + i + '" data-acao="ir-teste" data-arg="' + i + '" role="button" title="Toque para ir até a parte desta pergunta"><div class="tr-box" id="' + prefixo + '-box-' + i + '"></div>'
       + '<div class="tr-txt">' + esc(t.pergunta) + '</div></div>';
-  }).join("");
+  }).join("") + '<div class="tr-dica">A caixinha se marca sozinha quando você preenche. Toque numa pergunta para ir até a parte dela.</div>';
 }
 function atualizarTesteRapido(){
   TESTE.forEach(function(t, i){
@@ -852,28 +854,76 @@ function textoDaParte(p){
   });
   return t.join(". ");
 }
+var ouvirToken = 0;
+function aquecerVozes(){
+  if(!("speechSynthesis" in window)) return;
+  try{ speechSynthesis.getVoices(); }catch(e){}
+}
+if("speechSynthesis" in window){
+  aquecerVozes();
+  try{ speechSynthesis.onvoiceschanged = aquecerVozes; }catch(e){}
+}
+function vozPTBR(){
+  if(!("speechSynthesis" in window)) return null;
+  var vs = speechSynthesis.getVoices() || [], i;
+  for(i = 0; i < vs.length; i++){ if(/^pt[-_]BR/i.test(vs[i].lang || "")) return vs[i]; }
+  for(i = 0; i < vs.length; i++){ if(/^pt/i.test(vs[i].lang || "")) return vs[i]; }
+  return null;
+}
+function fatiasDeTexto(txt){
+  var limpo = String(txt || "").replace(/\s+/g, " ").trim();
+  if(!limpo) return [];
+  var frases = limpo.match(/[^.!?…]+[.!?…]+["'”)]?|\S[^.!?…]*$/g) || [limpo];
+  var fatias = [], atual = "";
+  frases.forEach(function(p){
+    p = p.trim(); if(!p) return;
+    if(atual && (atual.length + 1 + p.length) > 220){ fatias.push(atual); atual = p; }
+    else { atual = atual ? atual + " " + p : p; }
+  });
+  if(atual) fatias.push(atual);
+  return fatias.length ? fatias : [limpo];
+}
 function pararOuvir(){
-  if("speechSynthesis" in window) speechSynthesis.cancel();
+  ouvirToken++;
+  if("speechSynthesis" in window){
+    try{ if(speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); }catch(e){}
+  }
   if(ouvindoBtn){ ouvindoBtn.classList.remove("ouvindo"); ouvindoBtn.innerHTML = "🔊 OUVIR ESTE CAPÍTULO"; }
   ouvindoIdx = -1; ouvindoBtn = null;
   document.body.removeAttribute("data-ouvindo");
 }
 function ouvirParte(idx, btn){
   if(ouvindoIdx === idx){ pararOuvir(); return; }
+  var tinhaFala = ("speechSynthesis" in window) && (speechSynthesis.speaking || speechSynthesis.pending);
   pararOuvir();
   if(!("speechSynthesis" in window)){
     abrirModal('<p><strong>Este aparelho não tem leitura em voz alta.</strong></p><p>Sem problema: o texto continua aqui, em letra grande, para ler com calma.</p>'
       + '<button class="btn btn-cont" data-acao="fechar-modal">Entendi</button>');
     return;
   }
-  var u = new SpeechSynthesisUtterance(textoDaParte(PARTES[idx]));
-  u.lang = "pt-BR"; u.rate = 0.97;
-  ouvindoIdx = idx; ouvindoBtn = btn;
-  btn.classList.add("ouvindo"); btn.innerHTML = "⏹ PARAR DE OUVIR";
-  document.body.setAttribute("data-ouvindo", String(idx));
-  u.onend = function(){ if(ouvindoIdx === idx) pararOuvir(); };
-  u.onerror = function(){ if(ouvindoIdx === idx) pararOuvir(); };
-  speechSynthesis.speak(u);
+  var token = ouvirToken;
+  var iniciar = function(){
+    if(token !== ouvirToken) return;
+    aquecerVozes();
+    var fatias = fatiasDeTexto(textoDaParte(PARTES[idx]));
+    if(!fatias.length) return;
+    var voz = vozPTBR();
+    ouvindoIdx = idx; ouvindoBtn = btn;
+    btn.classList.add("ouvindo"); btn.innerHTML = "⏹ PARAR DE OUVIR";
+    document.body.setAttribute("data-ouvindo", String(idx));
+    fatias.forEach(function(f, i){
+      var u = new SpeechSynthesisUtterance(f);
+      u.lang = "pt-BR"; u.rate = 0.97;
+      if(voz) u.voice = voz;
+      if(i === fatias.length - 1){
+        u.onend = function(){ if(ouvindoIdx === idx && token === ouvirToken) pararOuvir(); };
+        u.onerror = function(){ if(ouvindoIdx === idx && token === ouvirToken) pararOuvir(); };
+      }
+      speechSynthesis.speak(u);
+    });
+    try{ speechSynthesis.resume(); }catch(e){}
+  };
+  if(tinhaFala) setTimeout(iniciar, 80); else iniciar();
 }
 
 /* ============ ÍNDICE ============ */
@@ -1142,6 +1192,13 @@ document.addEventListener("click", function(e){
   else if(acao === "indice") mostrarIndice();
   else if(acao === "fechar-indice") fecharIndice();
   else if(acao === "ir-parte") irParaEl("parte-" + arg);
+  else if(acao === "ir-teste"){
+    var tt = TESTE[parseInt(arg, 10)];
+    if(tt){
+      var ix = PARTES.findIndex(function(p){ return p.n === tt.parte; });
+      if(ix >= 0) irParaEl("parte-" + ix);
+    }
+  }
   else if(acao === "ir-missao") irParaEl("missao");
   else if(acao === "continuar"){
     var falta = PARTES.findIndex(function(p){ return !partePreenchida(p); });
