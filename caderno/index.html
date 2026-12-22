@@ -911,10 +911,20 @@ function ouvirParte(idx, btn){
     ouvindoIdx = idx; ouvindoBtn = btn;
     btn.classList.add("ouvindo"); btn.innerHTML = "⏹ PARAR DE OUVIR";
     document.body.setAttribute("data-ouvindo", String(idx));
+    var falou = false;
     fatias.forEach(function(f, i){
       var u = new SpeechSynthesisUtterance(f);
       u.lang = "pt-BR"; u.rate = 0.97;
       if(voz) u.voice = voz;
+      if(i === 0){
+        u.onstart = function(){ falou = true; };
+        u.onerror = function(){
+          if(falou || token !== ouvirToken || ouvindoIdx !== idx) return;
+          pararOuvir();
+          abrirModal('<p><strong>Este aparelho não conseguiu falar agora.</strong></p><p>Pode ser que ele esteja sem voz de leitura instalada. Sem problema: o texto continua aqui, em letra grande, para ler com calma.</p>'
+            + '<button class="btn btn-cont" data-acao="fechar-modal">Entendi</button>');
+        };
+      }
       if(i === fatias.length - 1){
         u.onend = function(){ if(ouvindoIdx === idx && token === ouvirToken) pararOuvir(); };
         u.onerror = function(){ if(ouvindoIdx === idx && token === ouvirToken) pararOuvir(); };
